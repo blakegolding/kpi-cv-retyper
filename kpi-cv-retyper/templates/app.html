@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>CV Retyper KPI:Health</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ASSETS}}/cv-retyper.css?ver={{VERSION}}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <header class="masthead">
+      <div class="mast-logo" id="mastLogo"></div>
+      <h1>CV Retyper KPI:Health</h1>
+    </header>
+
+    <section class="block">
+      <label class="drop" id="drop" tabindex="0">
+        <input type="file" id="file" class="sr" accept=".docx,.pdf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+        <strong id="dropTitle">Drop a CV here</strong>
+        <span class="sub">Word (.docx) or PDF. Contact details are stripped and your logo goes top right.</span>
+        <span class="btn primary pick">Choose a file</span>
+        <span class="again">Choose another</span>
+      </label>
+      <div class="status" id="status" hidden role="status" aria-live="polite">
+        <p class="msg" id="statusMsg"></p>
+        <div class="bar" id="statusBar"><i></i></div>
+        <p class="meta" id="statusMeta"></p>
+        <div class="btn-row" id="statusActions"></div>
+      </div>
+    </section>
+
+    <section class="block" id="gapBlock" hidden aria-live="polite">
+      <div class="gaps-head"><h2>Employment gaps</h2><span class="tag">Not in downloads</span></div>
+      <div class="gap-box" id="gapBox"></div>
+      <label class="gap-min">Flag gaps of
+        <select id="gapMin"><option value="1">1 month or more</option><option value="3">3 months or more</option><option value="6">6 months or more</option></select>
+      </label>
+    </section>
+
+    <section class="block" id="result" hidden>
+      <h2>Checks</h2>
+      <ul class="checks" id="checks"></ul>
+      <div class="btn-row" id="shortenRow" hidden><button class="btn" id="shortenBtn" type="button">Shorten to two pages</button></div>
+      <div class="btn-row">
+        <button class="btn primary" id="dlDocx" type="button">Download Word</button>
+        <button class="btn" id="dlPdf" type="button">Download PDF</button>
+      </div>
+      <p class="hint" id="dlHint">Click any text on the CV to correct it before downloading.</p>
+    </section>
+
+    <section class="block" id="changeBlock" hidden>
+      <label class="field" for="ask">Ask Claude for a change
+        <textarea id="ask" rows="3" placeholder="For example: remove the hobbies section, or cut the profile to two lines"></textarea>
+      </label>
+      <div class="btn-row"><button class="btn" id="askBtn" type="button">Apply change</button></div>
+    </section>
+
+    <section class="block">
+      <h2>Candidate name on the CV</h2>
+      <div class="seg" role="radiogroup" aria-label="Candidate name on the CV">
+        <input type="radio" name="nameMode" id="nm-full" value="full"><label for="nm-full">Full name</label>
+        <input type="radio" name="nameMode" id="nm-init" value="initials"><label for="nm-init">Initials</label>
+        <input type="radio" name="nameMode" id="nm-hide" value="hidden"><label for="nm-hide">Hidden</label>
+      </div>
+      <label class="check"><input type="checkbox" id="showLoc"> Show the candidate’s town or region</label>
+    </section>
+
+    <details class="block" id="branding">
+      <summary>Branding</summary>
+      <div class="brand-body">
+        <div class="logo-well" id="logoWell"></div>
+        <p class="hint" id="logoHint"></p>
+        <div class="btn-row">
+          <label class="btn" for="logoFile" style="text-align:center">Upload logo</label>
+          <input type="file" id="logoFile" class="sr" accept="image/png,image/jpeg,image/svg+xml,image/webp">
+          <button class="btn" id="logoRemove" type="button">Use text logo</button>
+        </div>
+        <div class="colour-row">
+          <input type="color" id="cPrimary" aria-label="Main colour">
+          <span class="hint">Main colour: candidate name and headings</span>
+        </div>
+        <div class="colour-row">
+          <input type="color" id="cAccent" aria-label="Highlight colour">
+          <span class="hint">Highlight colour: dates and job titles. Picking one by hand replaces the logo’s colour spectrum with this single colour.</span>
+        </div>
+        <div class="btn-row" id="fromLogoRow"><button class="btn" id="fromLogo" type="button">Take colours from my logo</button></div>
+        <label class="field" for="footer" hidden>Footer line
+          <input type="text" id="footer" maxlength="140">
+        </label>
+      </div>
+    </details>
+  </aside>
+
+  <main class="stage" id="stage" aria-label="CV preview">
+    <div class="scaler" id="scaler"><div class="pages" id="pages"></div></div>
+  </main>
+</div>
+<div class="veil" id="veil"><span>Drop to retype</span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>window.KPI_CVR = {{CONFIG}};</script>
+<script src="{{ASSETS}}/cv-retyper.js?ver={{VERSION}}"></script>
+</body>
+</html>
